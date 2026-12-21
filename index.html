@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Karla · Lo que el seco no dijo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #e5b869;
+      --gold-bright: #ffd98a;
+      --bg: #08080a;
+      --text: #f5f2eb;
+      --muted: #b8b2a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .progress-bar-container {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .progress-bar-container.visible {
+      opacity: 1;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      transition: width 0.2s linear;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 24px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.1s ease;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .slide-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1);
+      transition: transform 8.5s ease-out;
+      z-index: -2;
+      filter: brightness(0.42) contrast(1.08);
+    }
+
+    .slide.active .slide-bg {
+      transform: scale(1.12);
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(8, 8, 10, 0.35) 0%, rgba(8, 8, 10, 0.88) 100%);
+      z-index: -1;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .intro-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.9rem, 7vw, 3.1rem);
+      line-height: 1.25;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #fff8e7 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 340px;
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    .quote-text {
+      font-size: clamp(1.22rem, 4.8vw, 1.75rem);
+      line-height: 1.7;
+      font-weight: 300;
+      max-width: 560px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 1s ease 0.25s, opacity 1s ease 0.25s;
+    }
+
+    .slide.active .quote-text {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .song {
+      color: var(--gold-bright);
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #c8943e);
+      color: #120e07;
+      border: none;
+      padding: 15px 34px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(229, 184, 105, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .ticket-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(16, 15, 18, 0.88);
+      border: 1px solid rgba(229, 184, 105, 0.55);
+      border-radius: 20px;
+      padding: 26px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      transform: scale(0.94);
+      opacity: 0;
+      transition: transform 0.9s ease 0.2s, opacity 0.9s ease 0.2s;
+    }
+
+    .slide.active .ticket-card {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .ticket-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .ticket-artist {
+      font-family: 'Cinzel', serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .ticket-tour {
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .ticket-divider {
+      border: none;
+      border-top: 1px dashed rgba(229, 184, 105, 0.4);
+      margin: 16px 0;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .ticket-field label {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .ticket-field span {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .status-confirmed {
+      color: #7ee787 !important;
+      letter-spacing: 0.05em;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0 22px;
+    }
+
+    .cd-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(229, 184, 105, 0.22);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .cd-num {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .cd-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ticket-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .tap-zones {
+      position: fixed;
+      inset: 50px 0 50px 0;
+      display: none;
+      z-index: 20;
+    }
+
+    .tap-zones.active {
+      display: flex;
+    }
+
+    .tap-left { width: 32%; height: 100%; }
+    .tap-right { width: 68%; height: 100%; }
+
+    .hint-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .hint-bottom.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-audio" loop preload="auto">
+    <source src="audio/cancion.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="progress-bar-container" id="progress-container">
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+    <div class="progress-segment"><div class="progress-fill"></div></div>
+  </div>
+
+  <div class="tap-zones" id="tap-zones">
+    <div class="tap-left" id="tap-prev"></div>
+    <div class="tap-right" id="tap-next"></div>
+  </div>
+
+  <div class="hint-bottom" id="hint-bottom">Toca para continuar · Desliza tu historia</div>
+
+  <main class="stage">
+    <section class="slide active" data-index="0">
+      <div class="slide-bg" style="background-image: radial-gradient(circle at top, #2a1f10, #08080a);"></div>
+      <div class="eyebrow">Estreno Exclusivo · Una Historia Real</div>
+      <h1 class="intro-title">KARLA &amp; JESÚS</h1>
+      <p class="intro-sub">Sube el volumen. Hay algo que quiero decirte con la música que nos acompaña.</p>
+      <button class="btn-primary" id="btn-start">Toca para iniciar</button>
+    </section>
+
+    <section class="slide" data-index="1">
+      <div class="slide-bg" style="background-image: url('fotos/foto1.jpg'), linear-gradient(135deg, #1b140d, #09090b);"></div>
+      <p class="quote-text">
+        “Dicen que <span class="song">el problema</span> no es que mientas, sino que te creo... pero contigo no hay dudas: <span class="song">te conozco</span> desde el pelo hasta la punta de los pies.”
+      </p>
+    </section>
+
+    <section class="slide" data-index="2">
+      <div class="slide-bg" style="background-image: url('fotos/foto2.jpg'), linear-gradient(135deg, #141821, #09090b);"></div>
+      <p class="quote-text">
+        “No importa <span class="song">si el norte fuera el sur</span>, ni cuántos <span class="song">minutos</span> pasen en el reloj; contigo jamás habrá <span class="song">pingüinos en la cama</span>.”
+      </p>
+    </section>
+
+    <section class="slide" data-index="3">
+      <div class="slide-bg" style="background-image: url('fotos/foto3.jpg'), linear-gradient(135deg, #211512, #09090b);"></div>
+      <p class="quote-text">
+        “Porque <span class="song">fuiste tú</span> quien llegó para quedarse. Eres esa <span class="song">mujer</span> que no es solo el <span class="song">70%</span> de mi mundo... eres el 100%.”
+      </p>
+    </section>
+
+    <section class="slide" data-index="4">
+      <div class="slide-bg" style="background-image: url('fotos/foto4.jpg'), linear-gradient(135deg, #1a1610, #09090b);"></div>
+      <p class="quote-text">
+        “Aunque a veces la vida parezca una <span class="song">historia de taxi</span>, no necesito un <span class="song">dime que no</span> para saber que entre todas las <span class="song">mujeres</span>, <span class="song">te quiero</span> a ti.”
+      </p>
+    </section>
+
+    <section class="slide" data-index="5">
+      <div class="slide-bg" style="background-image: url('fotos/foto5.jpg'), linear-gradient(135deg, #24190c, #09090b);"></div>
+      <p class="quote-text">
+        “Hoy no te pido que me digas <span class="song">acompáñame a estar solo</span>... hoy te invito a que <span class="song">gritas</span> cada canción en vivo. Porque lo que el seco no dijo, lo vamos a escuchar juntos.”
+      </p>
+    </section>
+
+    <section class="slide" data-index="6">
+      <div class="slide-bg" style="background-image: url('fotos/foto6.jpg'), radial-gradient(circle at top, #2c1e0c, #08080a);"></div>
+      <div class="ticket-card">
+        <div class="ticket-badge">Pase VIP · Invitación Especial</div>
+        <div class="ticket-artist">RICARDO ARJONA</div>
+        <div class="ticket-tour">Lo que el seco no dijo · Parte II</div>
+
+        <hr class="ticket-divider" />
+
+        <div class="ticket-grid">
+          <div class="ticket-field">
+            <label>Invitada Especial</label>
+            <span>Karla</span>
+          </div>
+          <div class="ticket-field">
+            <label>Estado</label>
+            <span class="status-confirmed">ACCESO CONFIRMADO</span>
+          </div>
+          <div class="ticket-field">
+            <label>Fecha</label>
+            <span>9 de Marzo, 2027</span>
+          </div>
+          <div class="ticket-field">
+            <label>Ciudad</label>
+            <span>Tucson, Arizona</span>
+          </div>
+        </div>
+
+        <div class="countdown" id="countdown">
+          <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-lbl">Días</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-hours">00</div><div class="cd-lbl">Horas</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-mins">00</div><div class="cd-lbl">Min</div></div>
+          <div class="cd-box"><div class="cd-num" id="cd-secs">00</div><div class="cd-lbl">Seg</div></div>
+        </div>
+
+        <div class="ticket-actions">
+          <a class="btn-primary" href="https://music.youtube.com/search?q=ARJONA+Setlist+2026+Lo+que+el+seco+no+dijo" target="_blank" rel="noopener noreferrer">
+            Escuchar Setlist en YouTube Music
+          </a>
+          <button class="btn-secondary" id="btn-replay">Volver a ver</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const fills = document.querySelectorAll('.progress-fill');
+    const progressContainer = document.getElementById('progress-container');
+    const tapZones = document.getElementById('tap-zones');
+    const hintBottom = document.getElementById('hint-bottom');
+    const audio = document.getElementById('bg-audio');
+
+    let currentSlide = 0;
+    let slideTimer = null;
+    const SLIDE_DURATION = 7500;
+
+    function showSlide(index) {
+      clearTimeout(slideTimer);
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      currentSlide = index;
+
+      const isIntro = index === 0;
+      const isTicket = index === slides.length - 1;
+
+      progressContainer.classList.toggle('visible', !isIntro);
+      tapZones.classList.toggle('active', !isIntro && !isTicket);
+      hintBottom.classList.toggle('visible', !isIntro && !isTicket);
+
+      fills.forEach((fill, i) => {
+        const slideIdx = i + 1;
+        fill.style.transition = 'none';
+        if (slideIdx < index) {
+          fill.style.width = '100%';
+        } else if (slideIdx === index) {
+          fill.style.width = '0%';
+          if (!isTicket) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                fill.style.transition = `width ${SLIDE_DURATION}ms linear`;
+                fill.style.width = '100%';
+              });
+            });
+          } else {
+            fill.style.width = '100%';
+          }
+        } else {
+          fill.style.width = '0%';
+        }
+      });
+
+      if (!isIntro && !isTicket) {
+        slideTimer = setTimeout(() => {
+          showSlide(currentSlide + 1);
+        }, SLIDE_DURATION);
+      }
+    }
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      audio.play().catch(() => {});
+      showSlide(1);
+    });
+
+    document.getElementById('tap-next').addEventListener('click', () => {
+      if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+    });
+
+    document.getElementById('tap-prev').addEventListener('click', () => {
+      if (currentSlide > 1) showSlide(currentSlide - 1);
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      showSlide(1);
+    });
+
+    const targetDate = new Date('2027-03-09T20:00:00-07:00').getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = Math.max(0, targetDate - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
